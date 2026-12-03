@@ -1,7 +1,11 @@
+# بيانات حساب وأسرار - ماتترفعش أبداً
 .streamlit/secrets.toml
 *.env
-cache/
+
+# داتا وحالة محلية - بتفضل عندك
 state/radar_*.csv
 state/signal_log.csv
+
+# ملفات بايثون مؤقتة
 __pycache__/
 *.pyc
