@@ -94,7 +94,12 @@ def update_all():
     rep["run_time"] = datetime.now().isoformat(timespec="seconds")
     rep["adjust_dividends_on"] = ADJUST_DIVIDENDS
     rep.to_csv(CACHE / "_last_update_report.csv", index=False)
-    print("\n", rep["status"].value_counts().to_dict())
+    counts = rep["status"].value_counts().to_dict()
+    print("\n", counts)
+    # فشل صريح لو فيه أخطاء كتير: عشان الـworkflow يبان أحمر ومانكملش ببيانات ناقصة
+    failed = sum(v for k, v in counts.items() if k in ("fetch_failed", "empty_after_clean"))
+    if failed > max(3, 0.1 * len(SYMBOLS)):
+        raise SystemExit(f"فشل سحب {failed} سهم - راجع التقرير")
     return rep
 
 
