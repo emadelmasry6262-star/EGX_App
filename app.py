@@ -9,7 +9,7 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent
 sys.path.append(str(ROOT))
 import scanner as S  # noqa: E402
-from config import STATE_DIR  # noqa: E402
+from config import STATE_DIR, CACHE_DIR  # noqa: E402
 
 STATE = ROOT / STATE_DIR
 STATE.mkdir(exist_ok=True)
@@ -40,6 +40,24 @@ with col_a:
         run_scan.clear()
 with col_b:
     st.info("سكان لحظي (الشمعة الحالية غير المكتملة) مش متفعّل. الإشارات بتتحسب بعد إغلاق الجلسة.")
+
+def data_status():
+    rep_file = ROOT / CACHE_DIR / "_last_update_report.csv"
+    if not rep_file.exists():
+        return None, "مفيش تقرير تحديث. الداتا مش متحدّثة."
+    rep = pd.read_csv(rep_file)
+    last = pd.to_datetime(rep["last_date"], errors="coerce").max()
+    run_time = rep["run_time"].iloc[0] if "run_time" in rep else "?"
+    return last, f"آخر شمعة مكتملة: {last.date()} | آخر تحديث للداتا: {run_time}"
+
+
+last_bar, status_msg = data_status()
+today = pd.Timestamp.now(tz="Africa/Cairo").tz_localize(None).normalize()
+expected = today - pd.offsets.BDay(1) if today.weekday() in (4, 5) else today
+if last_bar is None or last_bar < expected - pd.offsets.BDay(1):
+    st.error("⚠️ الداتا قديمة. الإشارات دي مش موثوقة لحد ما التحديث يشتغل.")
+else:
+    st.success(status_msg)
 
 ready, promising = run_scan()
 tab1, tab2, tab3, tab4 = st.tabs(["✅ إشارات جاهزة", "⏳ صفقات واعدة", "📂 صفقات مفتوحة", "🧾 سجل وتسجيل صفقة"])

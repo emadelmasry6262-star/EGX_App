@@ -22,7 +22,7 @@ ADJUST_DIVIDENDS = True
 STRATEGY_VERSION = "v14"
 
 # سحب
-BOOTSTRAP_BARS = 600      # أول مرة: حوالي سنتين تداول
+BOOTSTRAP_BARS = 1000     # أول مرة: حوالي 4 سنين (بيتقطع لـ3 سنين)
 KEEP_CALENDAR_DAYS = 1095 # نحتفظ بـ3 سنين في الـcache (عشان حساب المتوسطات يستقر)
 SIGNAL_WINDOW_DAYS = 730  # الرادار يعرض الإشارات من آخر سنتين بس
 MARKET_CLOSE_HOUR = 14    # البورصة بتقفل 14:30 بتوقيت القاهرة
